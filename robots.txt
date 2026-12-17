@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://navigenpharma.github.io/sitemap.xml
