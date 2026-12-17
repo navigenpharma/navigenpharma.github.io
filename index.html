@@ -70,7 +70,7 @@ document.querySelectorAll('.st button').forEach(function(b){b.onclick=function()
 </script><button type="button" id="cartfab" hidden>Your order<span>0</span></button>
 <dialog id="cart"><button type="button" class="x" aria-label="Close">×</button><h3>Your order</h3><div id="cartlist"></div><div class="ctot"><span>Total</span><span id="carttot">EGP 0</span></div>
 <input id="cn" placeholder="Your name" autocomplete="name"><input id="cph" type="tel" placeholder="Phone number" autocomplete="tel"><textarea id="ca" rows="2" placeholder="Address / governorate"></textarea>
-<button type="button" class="ord" id="cartsend">Send order on WhatsApp</button><p class="note">We confirm availability and delivery with you on WhatsApp. Prices in EGP.</p></dialog><script>
+<p id="cerr" style="color:#d33;font-size:14px;min-height:18px;margin:4px 0"></p><button type="button" class="ord" id="cartsend">Send order on WhatsApp</button><p class="note">We confirm availability and delivery with you on WhatsApp. Prices in EGP.</p></dialog><script>
 (function(){var cart={},nm={},pr={},fab=document.getElementById('cartfab'),dlg=document.getElementById('cart');
 function f(n){return n.toLocaleString('en-US')}
 function render(){var ids=Object.keys(cart).filter(function(k){return cart[k]>0}),tot=0,cnt=0,h='';
@@ -84,7 +84,11 @@ if(b=t.closest('.ord.add')){if(b.getAttribute('data-modal')){add(b,1);var m=b.cl
 var q=+b.parentNode.querySelector('.qn').textContent;add(b,q);b.parentNode.querySelector('.qn').textContent='1';var o=b.textContent;b.textContent='Added ✓';b.classList.add('done');setTimeout(function(){b.textContent=o;b.classList.remove('done')},1200);return}
 if(b=t.closest('.cm,.cp')){var k=b.parentNode.getAttribute('data-k');cart[k]=Math.min(99,Math.max(0,cart[k]+(b.classList.contains('cp')?1:-1)));render();return}
 if(t.closest('#cartfab')){dlg.showModal();return}
-if(t.closest('#cartsend')){var ids=Object.keys(cart).filter(function(k){return cart[k]>0}),tot=0,L=[];ids.forEach(function(k){tot+=cart[k]*pr[k];L.push(nm[k]+' x '+cart[k]+' = EGP '+f(cart[k]*pr[k]))});
+if(t.closest('#cart .x')||t===dlg){dlg.close();return}
+if(t.closest('#cartsend')){var bad=[['cn',function(x){return x.length>1}],['cph',function(x){return x.replace(/\D/g,'').length>=8}],['ca',function(x){return x.length>3}]],ok=true;
+bad.forEach(function(r){var el=document.getElementById(r[0]),g=r[1](el.value.trim());el.style.borderColor=g?'':'#d33';if(!g)ok=false});
+var em=document.getElementById('cerr');if(!ok){em.textContent='Please enter your name, phone number and address.';return}em.textContent='';
+var ids=Object.keys(cart).filter(function(k){return cart[k]>0}),tot=0,L=[];ids.forEach(function(k){tot+=cart[k]*pr[k];L.push(nm[k]+' x '+cart[k]+' = EGP '+f(cart[k]*pr[k]))});
 var v=function(i){return document.getElementById(i).value.trim()};
 var d=new Date(),p2=function(n){return('0'+n).slice(-2)},no='NV-'+String(d.getFullYear()).slice(2)+p2(d.getMonth()+1)+p2(d.getDate())+'-'+Math.floor(100+Math.random()*900),NL=String.fromCharCode(10);
 var msg='*NAVIGEN PHARMACEUTICALS*'+NL+'*Order '+no+'*'+NL+d.toLocaleDateString('en-GB')+NL+NL+L.join(NL)+NL+NL+'*Total: EGP '+f(tot)+'*'+NL+'Payment: cash on delivery'+NL+NL+'*Customer*'+NL+'Name: '+v('cn')+NL+'Phone: '+v('cph')+NL+'Address: '+v('ca')+NL+NL+'Please confirm availability and delivery. Thank you.';
